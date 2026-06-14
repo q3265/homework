@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具箱</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           工具箱页面特有样式
+           ============================================ */
+
+        /* 覆盖 styles.css 的 body 限制，允许内容正常显示 */
+        body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            height: auto;
+            min-height: 100vh;
+        }
+
+        /* 隐藏 styles.css 中装饰线条（与本页的返回按钮和音乐按钮冲突） */
+        .main-container::before,
+        .main-container::after {
+            display: none;
+        }
+
+        /* 隐藏内容包装器的装饰边框，避免与工具面板重叠 */
+        .content-wrapper::before {
+            display: none;
+        }
+
+        /* 返回首页按钮 */
+        .back-button {
+            position: fixed;
+            top: var(--spacing-md);
+            left: var(--spacing-md);
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+        }
+
+        .back-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 48px var(--glass-shadow);
+        }
+
+        .back-button svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-text-primary);
+        }
+
+        /* 工具选择器 */
+        .tool-tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .tool-tab {
+            padding: var(--spacing-sm) var(--spacing-xl);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            font-size: 1rem;
+            font-family: inherit;
+            letter-spacing: 0.08em;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+
+        .tool-tab:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tool-tab.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: var(--color-text-primary);
+        }
+
+        /* 工具面板 */
+        .tool-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tool-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 工具卡片容器 */
+        .tool-card {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px var(--glass-shadow);
+        }
+
+        /* ============================================
+           计算器
+           ============================================ */
+        .calc-display {
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            text-align: right;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow: hidden;
+        }
+
+        .calc-expression {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            min-height: 1.4em;
+            word-break: break-all;
+        }
+
+        .calc-result {
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--color-text-primary);
+            letter-spacing: 0.05em;
+            word-break: break-all;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-xs);
+        }
+
+        .calc-btn {
+            padding: var(--spacing-sm) 0;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--color-text-primary);
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            user-select: none;
+        }
+
+        .calc-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .calc-btn.operator {
+            background: rgba(255, 255, 255, 0.22);
+            font-weight: 500;
+        }
+
+        .calc-btn.equals {
+            background: rgba(100, 120, 200, 0.35);
+            color: #fff;
+        }
+
+        .calc-btn.equals:hover {
+            background: rgba(100, 120, 200, 0.5);
+        }
+
+        .calc-btn.clear {
+            background: rgba(200, 100, 100, 0.25);
+            color: #c44;
+        }
+
+        .calc-btn.clear:hover {
+            background: rgba(200, 100, 100, 0.4);
+        }
+
+        /* ============================================
+           日历
+           ============================================ */
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .calendar-month {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            letter-spacing: 0.06em;
+        }
+
+        .calendar-nav {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--color-text-primary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-nav:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            color: var(--color-text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .calendar-day:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .calendar-day.other-month {
+            color: var(--color-text-muted);
+            opacity: 0.4;
+        }
+
+        .calendar-day.today {
+            background: rgba(100, 120, 200, 0.3);
+            font-weight: 500;
+        }
+
+        /* ============================================
+           时钟
+           ============================================ */
+        .clock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-lg);
+        }
+
+        .analog-clock {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.05), 0 8px 32px var(--glass-shadow);
+        }
+
+        .clock-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: var(--color-text-primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 4px;
+        }
+
+        .hand-hour {
+            width: 4px;
+            height: 55px;
+            margin-left: -2px;
+            background: var(--color-text-primary);
+            z-index: 3;
+        }
+
+        .hand-minute {
+            width: 3px;
+            height: 80px;
+            margin-left: -1.5px;
+            background: var(--color-text-secondary);
+            z-index: 4;
+        }
+
+        .hand-second {
+            width: 1.5px;
+            height: 90px;
+            margin-left: -0.75px;
+            background: #c44;
+            z-index: 5;
+        }
+
+        /* 钟面刻度 */
+        .clock-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1px;
+            height: 6px;
+            background: var(--color-text-secondary);
+            opacity: 0.5;
+        }
+
+        .clock-mark.major {
+            width: 2px;
+            height: 10px;
+            opacity: 0.8;
+        }
+
+        .digital-time {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--color-text-primary);
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+
+        .digital-date {
+            font-size: 1rem;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.08em;
+            text-align: center;
+            opacity: 0.8;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .back-button {
+                top: var(--spacing-sm);
+                left: var(--spacing-sm);
+                width: 44px;
+                height: 44px;
+            }
+
+            .back-button svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .tool-tab {
+                padding: var(--spacing-xs) var(--spacing-lg);
+                font-size: 0.9rem;
+            }
+
+            .tool-card {
+                padding: var(--spacing-md);
+            }
+
+            .calc-btn {
+                padding: var(--spacing-xs) 0;
+                font-size: 1rem;
+            }
+
+            .calc-result {
+                font-size: 1.5rem;
+            }
+
+            .analog-clock {
+                width: 200px;
+                height: 200px;
+            }
+
+            .hand-hour { height: 45px; }
+            .hand-minute { height: 65px; }
+            .hand-second { height: 75px; }
+
+            .digital-time {
+                font-size: 2rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tool-panel {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景容器 -->
+    <div class="background-overlay"></div>
+
+    <!-- 动态光斑效果 -->
+    <div class="ambient-lights">
+        <div class="light-orb orb-1"></div>
+        <div class="light-orb orb-2"></div>
+        <div class="light-orb orb-3"></div>
+    </div>
+
+    <!-- 音乐控制按钮 - 右上角 -->
+    <button class="music-toggle" id="musicToggle" aria-label="切换背景音乐">
+        <svg class="music-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <svg class="music-icon-muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+            <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <!-- 返回首页按钮 -->
+    <button class="back-button" onclick="location.href='index.html'" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 11H7.83L13.42 5.41L12 4L4 12L12 20L13.41 18.59L7.83 13H20V11Z" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <!-- 主要内容容器 -->
+    <main class="main-container">
+        <div class="content-wrapper">
+            <!-- 标题区域 -->
+            <header class="hero-title">
+                <h1 class="main-title">工具箱</h1>
+                <p class="subtitle">实用小工具，随手可得</p>
+            </header>
+
+            <!-- 工具选择标签 -->
+            <nav class="tool-tabs" id="toolTabs">
+                <button class="tool-tab active" data-tool="calculator">计算器</button>
+                <button class="tool-tab" data-tool="calendar">日历</button>
+                <button class="tool-tab" data-tool="clock">时钟</button>
+            </nav>
+
+            <!-- ================================
+                 计算器面板
+                 ================================ -->
+            <div class="tool-panel active" id="panel-calculator">
+                <div class="tool-card">
+                    <div class="calc-display">
+                        <div class="calc-expression" id="calcExpression"></div>
+                        <div class="calc-result" id="calcResult">0</div>
+                    </div>
+                    <div class="calc-grid">
+                        <button class="calc-btn clear" data-action="clear">C</button>
+                        <button class="calc-btn operator" data-action="operator" data-value="(">(</button>
+                        <button class="calc-btn operator" data-action="operator" data-value=")">)</button>
+                        <button class="calc-btn operator" data-action="operator" data-value="/">÷</button>
+
+                        <button class="calc-btn" data-action="number" data-value="7">7</button>
+                        <button class="calc-btn" data-action="number" data-value="8">8</button>
+                        <button class="calc-btn" data-action="number" data-value="9">9</button>
+                        <button class="calc-btn operator" data-action="operator" data-value="*">×</button>
+
+                        <button class="calc-btn" data-action="number" data-value="4">4</button>
+                        <button class="calc-btn" data-action="number" data-value="5">5</button>
+                        <button class="calc-btn" data-action="number" data-value="6">6</button>
+                        <button class="calc-btn operator" data-action="operator" data-value="-">−</button>
+
+                        <button class="calc-btn" data-action="number" data-value="1">1</button>
+                        <button class="calc-btn" data-action="number" data-value="2">2</button>
+                        <button class="calc-btn" data-action="number" data-value="3">3</button>
+                        <button class="calc-btn operator" data-action="operator" data-value="+">+</button>
+
+                        <button class="calc-btn" data-action="negate">+/−</button>
+                        <button class="calc-btn" data-action="number" data-value="0">0</button>
+                        <button class="calc-btn" data-action="decimal">.</button>
+                        <button class="calc-btn equals" data-action="equals">=</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================
+                 日历面板
+                 ================================ -->
+            <div class="tool-panel" id="panel-calendar">
+                <div class="tool-card">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" id="calPrev" title="上一月">◀</button>
+                        <span class="calendar-month" id="calMonthYear">2026年6月</span>
+                        <button class="calendar-nav" id="calNext" title="下一月">▶</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>日</span><span>一</span><span>二</span><span>三</span>
+                        <span>四</span><span>五</span><span>六</span>
+                    </div>
+                    <div class="calendar-days" id="calDays"></div>
+                </div>
+            </div>
+
+            <!-- ================================
+                 时钟面板
+                 ================================ -->
+            <div class="tool-panel" id="panel-clock">
+                <div class="tool-card">
+                    <div class="clock-container">
+                        <div class="analog-clock" id="analogClock">
+                            <!-- 刻度由 JS 生成 -->
+                            <div class="clock-center"></div>
+                            <div class="hand hand-hour" id="handHour"></div>
+                            <div class="hand hand-minute" id="handMinute"></div>
+                            <div class="hand hand-second" id="handSecond"></div>
+                        </div>
+                        <div class="digital-time" id="digitalTime">00:00:00</div>
+                        <div class="digital-date" id="digitalDate">2026年6月14日 星期日</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="page-footer">
+        <div class="footer-content">
+            <span class="footer-text">工具箱 · 助你高效每一天</span>
+        </div>
+    </footer>
+
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop>
+        <source src="media/music.mp3" type="audio/mpeg">
+        <source src="music.ogg" type="audio/ogg">
+    </audio>
+
+    <script src="js/script.js"></script>
+    <script>
+        // ============================================
+        // 工具面板切换
+        // ============================================
+        let currentTool = 'calculator';
+
+        const toolTabs = document.querySelectorAll('.tool-tab');
+        const toolPanels = document.querySelectorAll('.tool-panel');
+
+        toolTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                currentTool = tab.dataset.tool;
+                toolTabs.forEach(t => t.classList.toggle('active', t === tab));
+                toolPanels.forEach(p => p.classList.toggle('active', p.id === `panel-${currentTool}`));
+            });
+        });
+
+        // ============================================
+        // 计算器
+        // ============================================
+        const calcExpression = document.getElementById('calcExpression');
+        const calcResult = document.getElementById('calcResult');
+
+        let expression = '';
+        let currentNumber = '0';
+        let lastResult = 0;
+        let justEvaluated = false;
+
+        document.querySelectorAll('#panel-calculator .calc-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.dataset.action;
+                const value = btn.dataset.value;
+                handleCalcAction(action, value);
+            });
+        });
+
+        // 键盘支持
+        document.addEventListener('keydown', (e) => {
+            if (currentTool !== 'calculator') return;
+            const key = e.key;
+            if (key >= '0' && key <= '9') handleCalcAction('number', key);
+            else if (key === '.') handleCalcAction('decimal');
+            else if (key === '+') { e.preventDefault(); handleCalcAction('operator', '+'); }
+            else if (key === '-') { e.preventDefault(); handleCalcAction('operator', '-'); }
+            else if (key === '*') handleCalcAction('operator', '*');
+            else if (key === '/') { e.preventDefault(); handleCalcAction('operator', '/'); }
+            else if (key === 'Enter' || key === '=') { e.preventDefault(); handleCalcAction('equals'); }
+            else if (key === 'Escape' || key === 'Backspace') { e.preventDefault(); handleCalcAction('clear'); }
+            else if (key === '(') handleCalcAction('operator', '(');
+            else if (key === ')') handleCalcAction('operator', ')');
+        });
+
+        function handleCalcAction(action, value) {
+            switch (action) {
+                case 'number':
+                    if (justEvaluated) {
+                        expression = '';
+                        currentNumber = value;
+                        justEvaluated = false;
+                    } else if (currentNumber === '0' || currentNumber === '-0') {
+                        currentNumber = currentNumber === '-0' ? '-' + value : value;
+                    } else {
+                        currentNumber += value;
+                    }
+                    break;
+                case 'decimal':
+                    if (justEvaluated) {
+                        expression = '';
+                        currentNumber = '0.';
+                        justEvaluated = false;
+                    } else if (!currentNumber.includes('.')) {
+                        currentNumber += '.';
+                    }
+                    break;
+                case 'negate':
+                    if (currentNumber !== '0') {
+                        currentNumber = currentNumber.startsWith('-') ? currentNumber.slice(1) : '-' + currentNumber;
+                    }
+                    break;
+                case 'operator':
+                    if (justEvaluated) {
+                        expression = formatNumber(lastResult);
+                        justEvaluated = false;
+                    } else {
+                        expression += currentNumber;
+                    }
+                    expression += ' ' + value + ' ';
+                    currentNumber = '0';
+                    break;
+                case 'equals':
+                    if (justEvaluated) break;
+                    expression += currentNumber;
+                    try {
+                        // 安全的表达式求值
+                        const sanitized = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                        // 只允许数字和运算符
+                        if (/^[\d\s+\-*/().]+$/.test(sanitized)) {
+                            lastResult = Function('"use strict"; return (' + sanitized + ')')();
+                            calcResult.textContent = formatNumber(lastResult);
+                            calcExpression.textContent = expression + ' =';
+                            expression = '';
+                            currentNumber = lastResult.toString();
+                            justEvaluated = true;
+                        }
+                    } catch (e) {
+                        calcResult.textContent = '错误';
+                        expression = '';
+                        currentNumber = '0';
+                    }
+                    break;
+                case 'clear':
+                    expression = '';
+                    currentNumber = '0';
+                    lastResult = 0;
+                    justEvaluated = false;
+                    calcExpression.textContent = '';
+                    break;
+            }
+            updateCalcDisplay();
+        }
+
+        function formatNumber(num) {
+            if (Number.isInteger(num)) return num.toString();
+            return parseFloat(num.toFixed(10)).toString();
+        }
+
+        function updateCalcDisplay() {
+            calcResult.textContent = currentNumber;
+            calcExpression.textContent = expression;
+        }
+
+        // ============================================
+        // 日历
+        // ============================================
+        const calDays = document.getElementById('calDays');
+        const calMonthYear = document.getElementById('calMonthYear');
+        const calPrev = document.getElementById('calPrev');
+        const calNext = document.getElementById('calNext');
+
+        let calYear, calMonth;
+        const today = new Date();
+        const todayYear = today.getFullYear();
+        const todayMonth = today.getMonth();
+        const todayDate = today.getDate();
+
+        calPrev.addEventListener('click', () => changeMonth(-1));
+        calNext.addEventListener('click', () => changeMonth(1));
+
+        function initCalendar() {
+            calYear = todayYear;
+            calMonth = todayMonth;
+            renderCalendar();
+        }
+
+        function changeMonth(delta) {
+            calMonth += delta;
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            calMonthYear.textContent = `${calYear}年${calMonth + 1}月`;
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
+
+            let html = '';
+
+            // 上月结尾
+            for (let i = firstDay - 1; i >= 0; i--) {
+                html += `<span class="calendar-day other-month">${daysInPrevMonth - i}</span>`;
+            }
+
+            // 本月
+            for (let d = 1; d <= daysInMonth; d++) {
+                let cls = 'calendar-day';
+                if (calYear === todayYear && calMonth === todayMonth && d === todayDate) {
+                    cls += ' today';
+                }
+                html += `<span class="${cls}">${d}</span>`;
+            }
+
+            // 下月开头
+            const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+            const trailing = totalCells - (firstDay + daysInMonth);
+            for (let d = 1; d <= trailing; d++) {
+                html += `<span class="calendar-day other-month">${d}</span>`;
+            }
+
+            calDays.innerHTML = html;
+        }
+
+        // ============================================
+        // 时钟
+        // ============================================
+        const handHour = document.getElementById('handHour');
+        const handMinute = document.getElementById('handMinute');
+        const handSecond = document.getElementById('handSecond');
+        const digitalTime = document.getElementById('digitalTime');
+        const digitalDate = document.getElementById('digitalDate');
+
+        const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+        // 生成钟面刻度
+        function createClockMarks() {
+            const clock = document.getElementById('analogClock');
+            for (let i = 0; i < 60; i++) {
+                const mark = document.createElement('div');
+                mark.className = 'clock-mark' + (i % 5 === 0 ? ' major' : '');
+                const angle = (i * 6 - 90) * (Math.PI / 180);
+                const radius = 106;
+                mark.style.transform = `translate(-50%, -50%) rotate(${i * 6}deg) translateY(${-radius}px)`;
+                clock.appendChild(mark);
+            }
+            // 将指针和中心点移到刻度之上（重新 append 保证层级）
+            clock.appendChild(handHour);
+            clock.appendChild(handMinute);
+            clock.appendChild(handSecond);
+            clock.appendChild(document.querySelector('#analogClock .clock-center'));
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes();
+            const s = now.getSeconds();
+            const ms = now.getMilliseconds();
+
+            // 指针角度（含平滑过渡）
+            const secDeg = (s + ms / 1000) * 6;
+            const minDeg = (m + s / 60) * 6;
+            const hourDeg = ((h % 12) + m / 60) * 30;
+
+            handSecond.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+            handMinute.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+            handHour.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+
+            // 数字时间
+            digitalTime.textContent = [
+                String(h).padStart(2, '0'),
+                String(m).padStart(2, '0'),
+                String(s).padStart(2, '0')
+            ].join(':');
+
+            // 日期
+            digitalDate.textContent =
+                `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekDays[now.getDay()]}`;
+        }
+
+        // ============================================
+        // 页面初始化
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化音乐控制器
+            const musicController = initGlobalMusicController();
+            musicController.updateButtonState();
+
+            // 初始化日历
+            initCalendar();
+
+            // 初始化时钟刻度
+            createClockMarks();
+            updateClock();
+            setInterval(updateClock, 200);
+        });
+    </script>
+</body>
+</html>

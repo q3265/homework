@@ -1,0 +1,303 @@
+介绍页面自定义指南（四人版）
+
+=========================================
+【首页人名修改】
+=========================================
+在 index.html 第 64-70 行找到：
+
+<!-- 四个人名 - 用户自定义 -->
+<a href="introduction.html?person=1" class="dropdown-item">张三</a>
+<!-- 四个人名 - 用户自定义 -->
+<a href="introduction.html?person=2" class="dropdown-item">李四</a>
+<!-- 四个人名 - 用户自定义 -->
+<a href="introduction.html?person=3" class="dropdown-item">王五</a>
+<!-- 四个人名 - 用户自定义 -->
+<a href="introduction.html?person=4" class="dropdown-item">赵六</a>
+
+替换为你的四个人名。
+
+=========================================
+【人员数据配置】
+=========================================
+在 introduction.html 的 <script> 部分（大约第 366-390 行）找到：
+
+const personData = {
+    1: {
+        name: '张三',
+        title: '热爱生活，追求卓越',
+        study: `请在这里写张三的专业学习内容`,
+        life: `请在这里写张三的生活内容`,
+        interest: `请在这里写张三的兴趣内容`,
+        talent: `请在这里写张三的特长内容`,
+        share: `请在这里写张三的推荐分享内容`
+    },
+    2: {
+        name: '李四',
+        title: '用心感受世界的美好',
+        study: `请在这里写李四的专业学习内容`,
+        life: `请在这里写李四的生活内容`,
+        interest: `请在这里写李四的兴趣内容`,
+        talent: `请在这里写李四的特长内容`,
+        share: `请在这里写李四的推荐分享内容`
+    },
+    3: {
+        name: '王五',
+        title: '在探索中成长',
+        study: `请在这里写王五的专业学习内容`,
+        life: `请在这里写王五的生活内容`,
+        interest: `请在这里写王五的兴趣内容`,
+        talent: `请在这里写王五的特长内容`,
+        share: `请在这里写王五的推荐分享内容`
+    },
+    4: {
+        name: '赵六',
+        title: '用创意点亮生活',
+        study: `请在这里写赵六的专业学习内容`,
+        life: `请在这里写赵六的生活内容`,
+        interest: `请在这里写赵六的兴趣内容`,
+        talent: `请在这里写赵六的特长内容`,
+        share: `请在这里写赵六的推荐分享内容`
+    }
+};
+
+=========================================
+【内容格式说明】
+=========================================
+
+【专业学习】
+- 描述专业方向、学习经历、项目经验等
+- 可以使用 HTML 格式，如：
+  <p>段落内容</p>
+  <ul class="content-list"><li>列表项</li></ul>
+  <div class="tag-container"><span class="tag">标签</span></div>
+
+【生活】
+- 描述日常生活、旅行经历、生活理念等
+- 同样可以使用 HTML 格式
+
+【兴趣】
+- 描述兴趣爱好、喜欢的事物等
+- 推荐使用标签格式展示
+
+【特长】
+- 描述专业技能、才艺、特长等
+- 推荐使用标签格式展示
+
+【推荐分享】
+- 描述推荐的书、电影、网站、工具等
+- 推荐使用列表格式展示
+
+=========================================
+【HTML 格式示例】
+=========================================
+
+【段落】
+<p>这是段落内容</p>
+
+【列表】
+<ul class="content-list">
+    <li>列表项 1</li>
+    <li>列表项 2</li>
+    <li>列表项 3</li>
+</ul>
+
+【标签】
+<div class="tag-container">
+    <span class="tag">标签 1</span>
+    <span class="tag">标签 2</span>
+    <span class="tag">标签 3</span>
+</div>
+
+【综合示例】
+<p>这是我的专业学习经历：</p>
+<ul class="content-list">
+    <li>2019 - 2023：本科计算机科学</li>
+    <li>2023 - 至今：研究生人工智能</li>
+</ul>
+<p>我的技能包括：</p>
+<div class="tag-container">
+    <span class="tag">Python</span>
+    <span class="tag">机器学习</span>
+    <span class="tag">数据分析</span>
+</div>
+
+=========================================
+【人员选择器修改】
+=========================================
+在 introduction.html 第 180-190 行找到：
+
+<div class="person-selector" id="personSelector">
+    <!-- 四个人名 - 用户自定义 -->
+    <button class="person-button active" data-person="1">张三</button>
+    <!-- 四个人名 - 用户自定义 -->
+    <button class="person-button" data-person="2">李四</button>
+    <!-- 四个人名 - 用户自定义 -->
+    <button class="person-button" data-person="3">王五</button>
+    <!-- 四个人名 - 用户自定义 -->
+    <button class="person-button" data-person="4">赵六</button>
+</div>
+
+替换为你的四个人名，注意：
+- 保持 data-person 属性不变（1, 2, 3, 4）
+- 对应 personData 中的键值
+
+=========================================
+【板块按钮修改】
+=========================================
+在 introduction.html 第 201-211 行找到：
+
+<div class="section-tabs" id="sectionTabs">
+    <!-- 专业学习 -->
+    <button class="tab-button active" data-section="study">专业学习</button>
+    <!-- 生活 -->
+    <button class="tab-button" data-section="life">生活</button>
+    <!-- 兴趣 -->
+    <button class="tab-button" data-section="interest">兴趣</button>
+    <!-- 特长 -->
+    <button class="tab-button" data-section="talent">特长</button>
+    <!-- 推荐分享 -->
+    <button class="tab-button" data-section="share">推荐分享</button>
+</div>
+
+可以修改板块名称，但需要同时修改：
+1. data-section 属性（保持 study, life, interest, talent, share）
+2. 按钮文字
+3. 对应的 section ID
+
+=========================================
+【头像设置】
+=========================================
+如果四个人共用一个头像，在 introduction.html 第 198 行找到：
+
+<span class="avatar-placeholder">👤</span>
+
+如果每个人有不同头像，需要修改 JS 逻辑，在 personData 中添加：
+avatar: 'avatar1.jpg'
+
+然后在 updateSectionContent 函数中更新头像。
+
+=========================================
+【功能说明】
+=========================================
+
+【人员切换】
+- 点击顶部人员按钮可以切换不同人员
+- 切换人员时，当前板块内容自动更新
+
+【板块切换】
+- 点击板块按钮可以切换不同板块
+- 切换板块时，内容区域平滑过渡
+
+【从首页跳转】
+- 首页"介绍"按钮的四个选项分别对应四个人
+- 点击后会自动跳转到介绍页面并选中对应人员
+
+【返回首页】
+- 点击左上角返回按钮可以回到首页
+
+=========================================
+【UI 风格】
+=========================================
+
+完全复用首页的 UI 设计：
+- 暖白色配色
+- 液态玻璃效果
+- 动态光斑背景
+- 装饰性几何图形
+- 平滑动画过渡
+- 响应式设计
+
+=========================================
+【响应式支持】
+=========================================
+
+- 桌面端：横向排列
+- 移动端：自动换行，按钮缩小
+- 头像大小自适应
+- 内容卡片宽度自适应
+
+=========================================
+【数据结构】
+=========================================
+
+personData 对象结构：
+{
+    1: {
+        name: '姓名',
+        title: '头衔/标语',
+        study: '专业学习内容（HTML格式）',
+        life: '生活内容（HTML格式）',
+        interest: '兴趣内容（HTML格式）',
+        talent: '特长内容（HTML格式）',
+        share: '推荐分享内容（HTML格式）'
+    },
+    // 2, 3, 4 同理
+}
+
+=========================================
+【快速上手】
+=========================================
+
+1. 修改首页的四个人名（index.html 第 64-70 行）
+2. 修改介绍页面的四个人名（introduction.html 第 180-190 行）
+3. 修改 personData 对象中的内容（introduction.html 第 366-390 行）
+4. 刷新页面，点击不同人名查看效果
+
+=========================================
+【注意事项】
+=========================================
+
+1. personData 中的内容使用反引号（`）包裹，支持多行
+2. HTML 标签必须正确闭合
+3. 列表使用 <ul class="content-list"> 和 <li>
+4. 标签使用 <div class="tag-container"> 和 <span class="tag">
+5. data-person 和 data-section 属性不能修改
+6. 板块 ID 必须与 data-section 对应（section-study, section-life 等）
+
+=========================================
+【示例：完整的人员数据】
+=========================================
+
+const personData = {
+    1: {
+        name: '张三',
+        title: '热爱生活，追求卓越',
+        study: `
+            <p>我的专业是计算机科学，主要研究方向是人工智能。</p>
+            <ul class="content-list">
+                <li>2020-2024：本科计算机科学</li>
+                <li>2024-至今：硕士研究生</li>
+            </ul>
+            <p>我的专业技能包括：</p>
+            <div class="tag-container">
+                <span class="tag">机器学习</span>
+                <span class="tag">深度学习</span>
+                <span class="tag">Python</span>
+            </div>
+        `,
+        life: `<p>我喜欢旅行，去过很多国家，感受不同的文化。</p>`,
+        interest: `
+            <p>我的兴趣爱好：</p>
+            <div class="tag-container">
+                <span class="tag">摄影</span>
+                <span class="tag">音乐</span>
+                <span class="tag">阅读</span>
+            </div>
+        `,
+        talent: `
+            <p>我的特长：</p>
+            <div class="tag-container">
+                <span class="tag">编程</span>
+                <span class="tag">演讲</span>
+            </div>
+        `,
+        share: `
+            <ul class="content-list">
+                <li>推荐书籍：《深度学习》</li>
+                <li>推荐电影：《黑客帝国》</li>
+                <li>推荐网站：GitHub</li>
+            </ul>
+        `
+    }
+    // 其他三人同理
+};

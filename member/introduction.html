@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人介绍</title>
+    <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           介绍页面特有样式
+           ============================================ */
+        .intro-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 返回首页按钮 */
+        .back-button {
+            position: fixed;
+            top: var(--spacing-md);
+            left: var(--spacing-md);
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+        }
+
+        .back-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 48px var(--glass-shadow);
+        }
+
+        .back-button svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-text-primary);
+        }
+
+        /* 人员选择器 */
+        .person-selector {
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .person-button {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            font-size: 1rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+
+        .person-button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .person-button.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: var(--color-text-primary);
+        }
+
+        /* 头像区域 */
+        .avatar-section {
+            margin-bottom: var(--spacing-lg);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .avatar-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto var(--spacing-md);
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-placeholder {
+            font-size: 4rem;
+        }
+
+        .person-name {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .person-title {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 300;
+            letter-spacing: 0.08em;
+            color: var(--color-text-secondary);
+            opacity: 0.8;
+        }
+
+        /* 板块选择器 */
+        .section-tabs {
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            gap: var(--spacing-xs);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 0.95rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-button.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: var(--color-text-primary);
+        }
+
+        /* 板块内容区域 */
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .content-card {
+            padding: var(--spacing-lg);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px var(--glass-shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-md);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--color-text-primary), transparent);
+        }
+
+        .content-text {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+        }
+
+        /* 列表样式 */
+        .content-list {
+            list-style: none;
+            margin-top: var(--spacing-md);
+        }
+
+        .content-list li {
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .content-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* 标签样式 */
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-top: var(--spacing-md);
+        }
+
+        .tag {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .tag:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .back-button {
+                top: var(--spacing-sm);
+                left: var(--spacing-sm);
+                width: 44px;
+                height: 44px;
+            }
+
+            .back-button svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .avatar-container {
+                width: 150px;
+                height: 150px;
+            }
+
+            .avatar-placeholder {
+                font-size: 3rem;
+            }
+
+            .person-selector,
+            .section-tabs {
+                gap: var(--spacing-xs);
+            }
+
+            .person-button,
+            .tab-button {
+                font-size: 0.9rem;
+                padding: var(--spacing-xs) var(--spacing-md);
+            }
+
+            .content-card {
+                padding: var(--spacing-md);
+            }
+
+            .main-container {
+                padding-top: 80px;
+            }
+        }
+
+        /* 减少动画偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            .section-content {
+                animation: none;
+            }
+
+            .avatar-section {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景容器 -->
+    <div class="background-overlay"></div>
+
+    <!-- 动态光斑效果 -->
+    <div class="ambient-lights">
+        <div class="light-orb orb-1"></div>
+        <div class="light-orb orb-2"></div>
+        <div class="light-orb orb-3"></div>
+    </div>
+
+    <!-- 音乐控制按钮 - 右上角 -->
+    <button class="music-toggle" id="musicToggle" aria-label="切换背景音乐">
+        <svg class="music-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <svg class="music-icon-muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+            <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <!-- 返回首页按钮 -->
+    <button class="back-button" onclick="location.href='../index.html'" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 11H7.83L13.42 5.41L12 4L4 12L12 20L13.41 18.59L7.83 13H20V11Z" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <!-- 主要内容容器 -->
+    <main class="main-container">
+        <div class="content-wrapper">
+            <div class="intro-content">
+                <!-- 人员选择器 -->
+                <div class="person-selector" id="personSelector">
+                    <!-- 四个人名 - 用户自定义 -->
+                    <button class="person-button active" data-person="1">张三</button>
+                    <!-- 四个人名 - 用户自定义 -->
+                    <button class="person-button" data-person="2">李四</button>
+                    <!-- 四个人名 - 用户自定义 -->
+                    <button class="person-button" data-person="3">王五</button>
+                    <!-- 四个人名 - 用户自定义 -->
+                    <button class="person-button" data-person="4">赵六</button>
+                </div>
+
+                <!-- 头像和基本信息 -->
+                <div class="avatar-section">
+                    <div class="avatar-container">
+                        <span class="avatar-placeholder">👤</span>
+                    </div>
+                    <!-- 人员姓名 - 用户自定义 -->
+                    <h2 class="person-name" id="personName">张三</h2>
+                    <!-- 人员头衔 - 用户自定义 -->
+                    <p class="person-title" id="personTitle">热爱生活，追求卓越</p>
+                </div>
+
+                <!-- 板块选择器 -->
+                <div class="section-tabs" id="sectionTabs">
+                    <!-- 专业学习 -->
+                    <button class="tab-button active" data-section="study">专业学习</button>
+                    <!-- 生活 -->
+                    <button class="tab-button" data-section="life">生活</button>
+                    <!-- 兴趣 -->
+                    <button class="tab-button" data-section="interest">兴趣</button>
+                    <!-- 特长 -->
+                    <button class="tab-button" data-section="talent">特长</button>
+                    <!-- 推荐分享 -->
+                    <button class="tab-button" data-section="share">推荐分享</button>
+                </div>
+
+                <!-- 板块内容 -->
+                <div class="section-content active" id="section-study">
+                    <!-- ===== 用户自定义内容：专业学习 ===== -->
+                    <div class="content-card">
+                        <h3 class="section-title">专业学习</h3>
+                        <div class="content-text">
+                            <!-- 在这里写专业学习的内容 -->
+                            <p>请在这里描述专业学习的相关内容，包括专业方向、学习经历、项目经验等。</p>
+
+                            <!-- 如果需要列表，可以使用以下格式 -->
+                            <ul class="content-list">
+                                <li>学习经历1</li>
+                                <li>学习经历2</li>
+                                <li>学习经历3</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-content" id="section-life">
+                    <!-- ===== 用户自定义内容：生活 ===== -->
+                    <div class="content-card">
+                        <h3 class="section-title">生活</h3>
+                        <div class="content-text">
+                            <!-- 在这里写生活的相关内容 -->
+                            <p>请在这里描述生活的相关内容，包括日常生活、旅行经历、生活理念等。</p>
+
+                            <!-- 如果需要列表，可以使用以下格式 -->
+                            <ul class="content-list">
+                                <li>生活经历1</li>
+                                <li>生活经历2</li>
+                                <li>生活经历3</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-content" id="section-interest">
+                    <!-- ===== 用户自定义内容：兴趣 ===== -->
+                    <div class="content-card">
+                        <h3 class="section-title">兴趣</h3>
+                        <div class="content-text">
+                            <!-- 在这里写兴趣的相关内容 -->
+                            <p>请在这里描述兴趣的相关内容，包括兴趣爱好、喜欢的事物等。</p>
+
+                            <!-- 如果需要标签展示，可以使用以下格式 -->
+                            <div class="tag-container">
+                                <span class="tag">阅读</span>
+                                <span class="tag">音乐</span>
+                                <span class="tag">旅行</span>
+                                <span class="tag">摄影</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-content" id="section-talent">
+                    <!-- ===== 用户自定义内容：特长 ===== -->
+                    <div class="content-card">
+                        <h3 class="section-title">特长</h3>
+                        <div class="content-text">
+                            <!-- 在这里写特长的相关内容 -->
+                            <p>请在这里描述特长的相关内容，包括专业技能、才艺、特长等。</p>
+
+                            <!-- 如果需要标签展示，可以使用以下格式 -->
+                            <div class="tag-container">
+                                <span class="tag">编程</span>
+                                <span class="tag">设计</span>
+                                <span class="tag">写作</span>
+                                <span class="tag">演讲</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-content" id="section-share">
+                    <!-- ===== 用户自定义内容：推荐分享 ===== -->
+                    <div class="content-card">
+                        <h3 class="section-title">推荐分享</h3>
+                        <div class="content-text">
+                            <!-- 在这里写推荐分享的相关内容 -->
+                            <p>请在这里描述推荐分享的相关内容，包括推荐的书、电影、网站、工具等。</p>
+
+                            <!-- 如果需要列表，可以使用以下格式 -->
+                            <ul class="content-list">
+                                <li>推荐书籍：《书名》</li>
+                                <li>推荐电影：《电影名》</li>
+                                <li>推荐网站：网站名称</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop>
+        <source src="../media/music.mp3" type="audio/mpeg">
+        <source src="../music.ogg" type="audio/ogg">
+    </audio>
+
+    <script src="../js/script.js"></script>
+    <script>
+        // ============================================
+        // 板块切换功能
+        // ============================================
+
+        // 人员数据配置
+        const personData = {
+            1: {
+                name: '张三',
+                title: '热爱生活，追求卓越',
+                // ===== 用户自定义：张三的各板块内容 =====
+                study: `请在这里写张三的专业学习内容`,
+                life: `请在这里写张三的生活内容`,
+                interest: `请在这里写张三的兴趣内容`,
+                talent: `请在这里写张三的特长内容`,
+                share: `请在这里写张三的推荐分享内容`
+            },
+            2: {
+                name: '李四',
+                title: '用心感受世界的美好',
+                // ===== 用户自定义：李四的各板块内容 =====
+                study: `请在这里写李四的专业学习内容`,
+                life: `请在这里写李四的生活内容`,
+                interest: `请在这里写李四的兴趣内容`,
+                talent: `请在这里写李四的特长内容`,
+                share: `请在这里写李四的推荐分享内容`
+            },
+            3: {
+                name: '王五',
+                title: '在探索中成长',
+                // ===== 用户自定义：王五的各板块内容 =====
+                study: `请在这里写王五的专业学习内容`,
+                life: `请在这里写王五的生活内容`,
+                interest: `请在这里写王五的兴趣内容`,
+                talent: `请在这里写王五的特长内容`,
+                share: `请在这里写王五的推荐分享内容`
+            },
+            4: {
+                name: '赵六',
+                title: '用创意点亮生活',
+                // ===== 用户自定义：赵六的各板块内容 =====
+                study: `请在这里写赵六的专业学习内容`,
+                life: `请在这里写赵六的生活内容`,
+                interest: `请在这里写赵六的兴趣内容`,
+                talent: `请在这里写赵六的特长内容`,
+                share: `请在这里写赵六的推荐分享内容`
+            }
+        };
+
+        // 当前选择的人员和板块
+        let currentPerson = 1;
+        let currentSection = 'study';
+
+        // 获取 DOM 元素
+        const personButtons = document.querySelectorAll('.person-button');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const personNameEl = document.getElementById('personName');
+        const personTitleEl = document.getElementById('personTitle');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 从 URL 获取人员参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const personParam = urlParams.get('person');
+            if (personParam && personData[personParam]) {
+                currentPerson = parseInt(personParam);
+                selectPerson(currentPerson);
+            }
+
+            // 绑定人员切换事件
+            personButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const personId = parseInt(button.dataset.person);
+                    selectPerson(personId);
+                });
+            });
+
+            // 绑定板块切换事件
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const sectionId = button.dataset.section;
+                    selectSection(sectionId);
+                });
+            });
+
+            // 初始化音乐控制器
+            initMusicController();
+
+            // 等待用户交互后自动播放（避免浏览器阻止）
+            setTimeout(() => {
+                const musicController = getGlobalMusicController();
+                if (!musicController.isPlaying) {
+                    musicController.playMusic();
+                }
+            }, 1000);
+        });
+
+        // 选择人员
+        function selectPerson(personId) {
+            currentPerson = personId;
+            const data = personData[personId];
+
+            // 更新按钮状态
+            personButtons.forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.person) === personId);
+            });
+
+            // 更新显示信息
+            personNameEl.textContent = data.name;
+            personTitleEl.textContent = data.title;
+
+            // 更新当前板块内容
+            updateSectionContent(currentSection);
+        }
+
+        // 选择板块
+        function selectSection(sectionId) {
+            currentSection = sectionId;
+
+            // 更新按钮状态
+            tabButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.section === sectionId);
+            });
+
+            // 更新内容显示
+            document.querySelectorAll('.section-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.getElementById(`section-${sectionId}`).classList.add('active');
+
+            // 更新内容
+            updateSectionContent(sectionId);
+        }
+
+        // 更新板块内容
+        function updateSectionContent(sectionId) {
+            const data = personData[currentPerson];
+            const contentEl = document.querySelector(`#section-${sectionId} .content-text`);
+
+            if (contentEl && data) {
+                contentEl.innerHTML = data[sectionId];
+            }
+        }
+
+        // 音乐控制器
+        function initMusicController() {
+            // 初始化全局音乐控制器（script.js 会自动尝试恢复播放）
+            const musicController = initGlobalMusicController();
+            musicController.updateButtonState();
+        }
+    </script>
+</body>
+</html>

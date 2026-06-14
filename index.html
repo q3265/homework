@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 背景容器 -->
+    <div class="background-overlay"></div>
+
+    <!-- 动态光斑效果 -->
+    <div class="ambient-lights">
+        <div class="light-orb orb-1"></div>
+        <div class="light-orb orb-2"></div>
+        <div class="light-orb orb-3"></div>
+    </div>
+
+    <!-- 音乐控制按钮 - 右上角 -->
+    <button class="music-toggle" id="musicToggle" aria-label="切换背景音乐">
+        <svg class="music-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <svg class="music-icon-muted" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 18V5L21 3V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2"/>
+            <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <!-- 主要内容容器 -->
+    <main class="main-container">
+        <div class="content-wrapper">
+            <!-- 标题区域 -->
+            <header class="hero-title">
+                <h1 class="main-title">探索 · 发现 · 创造</h1>
+                <p class="subtitle">一个充满无限可能的空间</p>
+            </header>
+
+            <!-- 装饰性几何图形 -->
+            <div class="decorative-shapes">
+                <div class="shape circle-1"></div>
+                <div class="shape circle-2"></div>
+                <div class="shape square-1"></div>
+            </div>
+
+            <!-- 三个入口按钮 -->
+            <nav class="entry-buttons">
+                <!-- 介绍按钮（带下拉菜单） -->
+                <div class="button-container dropdown-container">
+                    <button class="entry-button liquid-glass" id="introButton">
+                        <span class="button-text">介绍</span>
+                    </button>
+                    <!-- 下拉菜单 -->
+                    <div class="dropdown-menu" id="introDropdown">
+                        <!-- 四个人名 - 用户自定义 -->
+                        <a href="member/introduction.html?person=1" class="dropdown-item">张三</a>
+                        <!-- 四个人名 - 用户自定义 -->
+                        <a href="member/introduction.html?person=2" class="dropdown-item">李四</a>
+                        <!-- 四个人名 - 用户自定义 -->
+                        <a href="member/introduction.html?person=3" class="dropdown-item">王五</a>
+                        <!-- 四个人名 - 用户自定义 -->
+                        <a href="member/introduction.html?person=4" class="dropdown-item">赵六</a>
+                    </div>
+                </div>
+
+                <!-- 留言板按钮 -->
+                <div class="button-container">
+                    <button class="entry-button liquid-glass" onclick="location.href='guestbook.html'">
+                        <span class="button-text">留言板</span>
+                    </button>
+                </div>
+
+                <!-- 工具箱按钮 -->
+                <div class="button-container">
+                    <button class="entry-button liquid-glass" onclick="location.href='toolbox.html'">
+                        <span class="button-text">工具箱</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </main>
+
+    <!-- 背景音乐（用户需要替换为自己的音乐文件） -->
+    <audio id="bgMusic" loop>
+        <!-- 请将下面的音乐文件路径替换为你自己的背景音乐 -->
+        <source src="media/music.mp3" type="audio/mpeg">
+        <source src="music.ogg" type="audio/ogg">
+    </audio>
+
+    <script src="js/script.js"></script>
+    <script>
+        // 首页自动播放音乐（首次访问时触发）
+        document.addEventListener('DOMContentLoaded', () => {
+            const musicController = getGlobalMusicController();
+            // 如果之前没播放过，尝试自动播放
+            setTimeout(() => {
+                if (!musicController.isPlaying) {
+                    musicController.playMusic();
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
